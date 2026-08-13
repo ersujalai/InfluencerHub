@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      - DEBUG=True
+      - SECRET_KEY=production-hardened-django-secret-key-987654321
+      - ALLOWED_HOSTS=*
+      - CORS_ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173,http://localhost:80,http://localhost
+      - JWT_SECRET_KEY=jwt-production-hardened-secret-key-987654321
+      - JWT_ACCESS_TOKEN_LIFETIME_MINUTES=60
+      - JWT_REFRESH_TOKEN_LIFETIME_DAYS=7
+      - THROTTLE_RATE_ANON=100/minute
+      - THROTTLE_RATE_USER=500/minute
+      - SQLITE_DB_NAME=db_volume/db.sqlite3
+    volumes:
+      - backend_sqlite_volume:/app/db_volume
+    restart: always
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        - VITE_API_URL=/api
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    restart: always
+
+volumes:
+  backend_sqlite_volume:
